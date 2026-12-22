@@ -1,0 +1,40 @@
+name: Atualizar pacote Nix
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:      
+
+permissions:
+  contents: write           
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+
+      - name: Buscar a última release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo alvarorichard/GoAnime --json tagName -q .tagName)
+          version=${tag#v}
+          curl -fL -o goanime.tar.gz "https://github.com/alvarorichard/GoAnime/releases/download/$tag/goanime-linux-amd64.tar.gz"
+          hash=$(sha256sum goanime.tar.gz | cut -d' ' -f1)
+          rm goanime.tar.gz
+          sed -i "s/version = \"[^\"]*\";/version = \"$version\";/" nix/package.nix
+          sed -i "s/sha256 = \"[^\"]*\";/sha256 = \"$hash\";/" nix/package.nix
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Testar o build
+        run: nix build .
+
+      - name: Commit, se algo mudou
+        run: |
+          git diff --quiet nix/package.nix && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "nix: goanime $VERSION" nix/package.nix
+          git push
