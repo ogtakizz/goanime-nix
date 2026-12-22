@@ -33,6 +33,7 @@ outputs = {self, nixpkgs, goanime-nix, ...}@inputs:
         system = "x86_64-linux";
         specialArgs = { inherit system inputs; };
     in
+        # myhost is just an example, use your own hostname
         nixosConfigurations.myhost = nixpkgs.lib.nixosSystem = {
           inherit specialArgs;
           modules = [ ./configuration.nix ];
