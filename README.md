@@ -34,7 +34,7 @@ outputs = {self, nixpkgs, goanime-nix, ...}@inputs:
         specialArgs = { inherit system inputs; };
     in
         nixosConfigurations.myhost = nixpkgs.lib.nixosSystem = {
-          inherit SpecialArgs;
+          inherit specialArgs;
           modules = [ ./configuration.nix ];
         };
 ```
