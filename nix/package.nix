@@ -1,7 +1,7 @@
 { lib, stdenvNoCC, fetchurl, buildFHSEnv }:
 
 let
-  version = "2.0.6";
+  version = "2.0.7";
 
   goanime-bin = stdenvNoCC.mkDerivation {
     pname = "goanime-bin";
@@ -9,7 +9,7 @@ let
 
     src = fetchurl {
       url = "https://github.com/alvarorichard/GoAnime/releases/download/v${version}/goanime-linux-amd64.tar.gz";
-      sha256 = "fda9dcc92befd0e4765fcd8c797b34d131b8eb5208e188b8b0e9970d1713b4a5";
+      sha256 = "92069515ca0520abf08bd446c4d1bc34985e8519cacde9f79d699715c8c6c7c0";
     };
 
     sourceRoot = ".";
